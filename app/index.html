@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trip Manager – Login</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════
+       LOGIN PAGE
+       ═══════════════════════════════════════ -->
+  <div id="loginPage" class="login-page">
+    <div class="login-box">
+
+      <div class="login-logo">
+        <span class="logo-icon">✈️</span>
+        <h1>Trip Manager</h1>
+        <p>Plan your adventures, one trip at a time</p>
+      </div>
+
+      <div class="login-card">
+        <h2>Sign in to your account</h2>
+
+        <div id="loginError" class="alert alert-error hidden"></div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+          <div class="form-group">
+            <label for="loginUsername">Username</label>
+            <input
+              type="text"
+              id="loginUsername"
+              name="username"
+              placeholder="Enter your username"
+              autocomplete="username"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input
+              type="password"
+              id="loginPassword"
+              name="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary login-btn">
+            Sign In →
+          </button>
+        </form>
+
+        <p class="login-hint">
+          Demo credentials: <strong>demo</strong> / <strong>demo123</strong>
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       HOME PAGE
+       ═══════════════════════════════════════ -->
+  <div id="homePage" class="app-layout hidden">
+
+    <!-- Top Navigation -->
+    <nav class="topnav">
+      <div class="nav-brand">
+        <span class="icon">✈️</span> Trip Manager
+      </div>
+      <div class="nav-right">
+        <span class="nav-user">Welcome, <strong id="navUserName"></strong></span>
+        <button class="btn btn-outline btn-sm" onclick="handleLogout()">Log Out</button>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="app-content">
+
+      <!-- ── Trips Section ── -->
+      <div class="section-header">
+        <h2>🗺️ My Trips</h2>
+        <button class="btn btn-primary" onclick="openCreateTripModal()">
+          + New Trip
+        </button>
+      </div>
+
+      <div class="trips-grid" id="tripsContainer">
+        <!-- Trip cards rendered here by JS -->
+      </div>
+
+      <!-- ── Trip Detail Panel ── -->
+      <div id="detailPanel" class="detail-panel hidden">
+
+        <div class="detail-tabs">
+          <span style="padding:0.85rem 0.5rem 0.85rem 1.5rem; font-weight:700; color:var(--text);"
+                id="detailTripName"></span>
+          <div style="flex:1"></div>
+          <button class="tab-btn active" data-tab="destinations"  onclick="switchTab('destinations')">📍 Destinations</button>
+          <button class="tab-btn"        data-tab="accommodation" onclick="switchTab('accommodation')">🏨 Accommodation</button>
+        </div>
+
+        <!-- Destinations Tab -->
+        <div class="tab-content tab-pane" id="tab-destinations">
+          <div class="section-header" style="margin-bottom:0.5rem">
+            <h2>Destinations</h2>
+            <button class="btn btn-accent btn-sm" onclick="openAddDestModal()">+ Add Destination</button>
+          </div>
+          <div class="destination-list" id="destinationList">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Accommodation Tab -->
+        <div class="tab-content tab-pane hidden" id="tab-accommodation">
+          <h2 style="margin-bottom:1rem">Find Accommodation</h2>
+
+          <div class="accom-search-bar">
+            <div class="form-group" style="margin-bottom:0">
+              <label for="accomLocation">Location / City</label>
+              <input type="text" id="accomLocation" placeholder="e.g. Miami, New York…" />
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label for="accomCheckIn">Check-in Date</label>
+              <input type="date" id="accomCheckIn" />
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label for="accomCheckOut">Check-out Date</label>
+              <input type="date" id="accomCheckOut" />
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label for="accomType">Type</label>
+              <select id="accomType">
+                <option value="">All Types</option>
+                <option>Hotel</option>
+                <option>Hostel</option>
+                <option>Lodge</option>
+                <option>Resort</option>
+                <option>Inn</option>
+                <option>Cabin</option>
+                <option>Vacation Rental</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="searchAccommodations()" style="align-self:flex-end">
+              🔍 Search
+            </button>
+          </div>
+
+          <div class="accom-results" id="accomResults">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+      </div><!-- /detailPanel -->
+
+    </main>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       MODALS
+       ═══════════════════════════════════════ -->
+
+  <!-- Create Trip Modal -->
+  <div id="modalCreateTrip" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="createTripTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="createTripTitle">✈️ Create New Trip</h3>
+        <button class="modal-close" onclick="closeCreateTripModal()" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="tripName">Trip Name *</label>
+          <input type="text" id="tripName" placeholder="e.g. Summer Vacation 2026" maxlength="100" />
+        </div>
+        <div class="form-group">
+          <label for="tripDescription">Description</label>
+          <textarea id="tripDescription" rows="3" placeholder="What's this trip about?"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeCreateTripModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveTrip()">Create Trip</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Destination Modal -->
+  <div id="modalAddDest" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="addDestTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="addDestTitle">📍 Add Destination</h3>
+        <button class="modal-close" onclick="closeAddDestModal()" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="destName">Destination Name *</label>
+          <input type="text" id="destName" placeholder="e.g. Paris, France" maxlength="100" />
+        </div>
+        <div class="form-group">
+          <label for="destArrival">Arrival Date *</label>
+          <input type="date" id="destArrival" />
+        </div>
+        <div class="form-group">
+          <label for="destDeparture">Departure Date</label>
+          <input type="date" id="destDeparture" />
+        </div>
+        <div class="form-group">
+          <label for="destNotes">Notes</label>
+          <textarea id="destNotes" rows="2" placeholder="Activities, reminders, or packing notes…"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeAddDestModal()">Cancel</button>
+        <button class="btn btn-accent" onclick="saveDestination()">Add Destination</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Accommodation Detail Modal -->
+  <div id="modalAccomDetail" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="accomDetailTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="accomDetailTitle">🏨 Accommodation Details</h3>
+        <button class="modal-close" onclick="closeAccomDetailModal()" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="text-align:center; font-size:4rem; margin-bottom:1rem" id="accomDetailIcon"></div>
+        <h3 style="font-size:1.2rem; margin-bottom:0.5rem" id="accomDetailName"></h3>
+        <p style="color:var(--text-muted); margin-bottom:0.5rem" id="accomDetailLocation"></p>
+        <div style="display:flex; gap:1rem; margin-bottom:0.75rem; flex-wrap:wrap">
+          <span class="badge badge-blue" id="accomDetailType"></span>
+          <span class="star-rating" id="accomDetailRating"></span>
+        </div>
+        <p style="font-size:1.1rem; font-weight:700; color:var(--primary); margin-bottom:0.75rem" id="accomDetailPrice"></p>
+        <div class="form-group">
+          <label>Amenities</label>
+          <div class="accom-amenities" id="accomDetailAmenities"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeAccomDetailModal()">Close</button>
+        <button class="btn btn-primary" onclick="closeAccomDetailModal(); showToast('Booking request sent! 🎉','success')">Book Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
