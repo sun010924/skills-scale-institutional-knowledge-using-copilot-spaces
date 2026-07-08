@@ -32,8 +32,8 @@ CREATE TABLE projects (
     success_metrics   TEXT,
     status            VARCHAR(30)  NOT NULL DEFAULT 'initiation'
                           CHECK (status IN ('initiation', 'planning', 'execution', 'release', 'closed')),
-    pm_id             INT          REFERENCES users(id),   -- Project Manager
-    pdm_id            INT          REFERENCES users(id),   -- Product Manager
+    project_manager_id  INT          REFERENCES users(id),   -- Project Manager
+    product_manager_id  INT          REFERENCES users(id),   -- Product Manager
     created_at        TIMESTAMP    NOT NULL DEFAULT NOW(),
     updated_at        TIMESTAMP    NOT NULL DEFAULT NOW()
 );
