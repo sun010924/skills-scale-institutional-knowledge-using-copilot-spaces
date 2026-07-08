@@ -24,6 +24,7 @@
 ######################
 *.log
 *.sql
+!db/schema.sql
 *.sqlite
 
 # OS generated files #
